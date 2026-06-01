@@ -1,0 +1,689 @@
+BUILD DECKS
+"""
+Multi-Cloud Architecture Documentation
+Platforms: AWS + Microsoft Azure
+Application: Cloud-Native E-Commerce Platform
+Design: Charcoal / AWS Orange / Azure Blue — premium dark theme
+"""
+
+from pptx import Presentation
+from pptx.util import Inches, Pt, Emu
+from pptx.dml.color import RGBColor
+from pptx.enum.text import PP_ALIGN
+
+# ── Palette ───────────────────────────────────────────────────
+NAVY        = RGBColor(0x0B, 0x18, 0x2B)   # deep bg
+NAVY2       = RGBColor(0x13, 0x24, 0x3A)   # card bg dark
+AWS         = RGBColor(0xFF, 0x99, 0x00)   # AWS orange
+AWS_DK      = RGBColor(0x99, 0x55, 0x00)   # AWS dark
+AZ          = RGBColor(0x00, 0x78, 0xD4)   # Azure blue
+AZ_DK       = RGBColor(0x00, 0x4E, 0x8C)   # Azure dark
+WHITE       = RGBColor(0xFF, 0xFF, 0xFF)
+LIGHT       = RGBColor(0xB0, 0xC4, 0xD8)
+GREEN       = RGBColor(0x0F, 0xB5, 0x7E)
+RED         = RGBColor(0xEF, 0x44, 0x44)
+YELLOW      = RGBColor(0xFB, 0xC0, 0x2D)
+SLATE       = RGBColor(0xF1, 0xF5, 0xF9)   # light slide bg
+CARD        = RGBColor(0xE2, 0xE8, 0xF0)
+DARK_T      = RGBColor(0x1E, 0x29, 0x3B)
+MID_T       = RGBColor(0x47, 0x55, 0x69)
+PURPLE      = RGBColor(0x7C, 0x3A, 0xED)
+
+def rgb(r, g, b): return RGBColor(r, g, b)
+
+def add_rect(s, x, y, w, h, fill, line=None, lw=0.5):
+    from pptx.util import Pt
+    sh = s.shapes.add_shape(1, Inches(x), Inches(y), Inches(w), Inches(h))
+    sh.fill.solid(); sh.fill.fore_color.rgb = fill
+    if line: sh.line.color.rgb = line; sh.line.width = Pt(lw)
+    else: sh.line.fill.background()
+    return sh
+
+def txt(s, text, x, y, w, h, size=12, color=WHITE, bold=False,
+        align=PP_ALIGN.LEFT, italic=False, font="Calibri"):
+    tb = s.shapes.add_textbox(Inches(x), Inches(y), Inches(w), Inches(h))
+    tf = tb.text_frame; tf.word_wrap = True
+    p = tf.paragraphs[0]; p.alignment = align
+    r = p.add_run(); r.text = text
+    r.font.size = Pt(size); r.font.color.rgb = color
+    r.font.bold = bold; r.font.italic = italic; r.font.name = font
+    return tb
+
+def hline(s, x, y, w, color=LIGHT, lw=0.7):
+    c = s.shapes.add_connector(1, Inches(x), Inches(y), Inches(x+w), Inches(y))
+    c.line.color.rgb = color; c.line.width = Pt(lw)
+
+def arrow(s, x1, y1, x2, y2, color=LIGHT, lw=1.2):
+    c = s.shapes.add_connector(1, Inches(x1), Inches(y1), Inches(x2), Inches(y2))
+    c.line.color.rgb = color; c.line.width = Pt(lw)
+
+def hdr(s, title, color=WHITE, y=0.14):
+    txt(s, title, 0.45, y, 9.1, 0.48, size=20, color=color, bold=True, font="Calibri")
+
+# ══════════════════════════════════════════════════════════════
+
+def s01_cover(prs):
+    s = prs.slides.add_slide(prs.slide_layouts[6])
+    # Left half AWS, right half Azure
+    add_rect(s, 0, 0, 5.02, 5.625, NAVY)
+    add_rect(s, 4.98, 0, 5.02, 5.625, rgb(0x08, 0x1A, 0x30))
+    # Center spine glow
+    add_rect(s, 4.93, 0, 0.12, 5.625, AZ)
+    # Top brand badges
+    add_rect(s, 0.4, 0.28, 2.2, 0.38, AWS)
+    txt(s, "Amazon Web Services", 0.4, 0.28, 2.2, 0.38, size=11, color=NAVY, bold=True, align=PP_ALIGN.CENTER)
+    add_rect(s, 7.4, 0.28, 2.2, 0.38, AZ)
+    txt(s, "Microsoft Azure", 7.4, 0.28, 2.2, 0.38, size=11, color=WHITE, bold=True, align=PP_ALIGN.CENTER)
+    # Main title
+    txt(s, "MULTI-CLOUD", 1.1, 1.1, 7.8, 0.85, size=46, color=WHITE, bold=True, align=PP_ALIGN.CENTER, font="Calibri")
+    txt(s, "ARCHITECTURE", 1.1, 1.88, 7.8, 0.85, size=46, color=AWS, bold=True, align=PP_ALIGN.CENTER, font="Calibri")
+    txt(s, "DOCUMENTATION", 1.1, 2.68, 7.8, 0.55, size=24, color=LIGHT, align=PP_ALIGN.CENTER)
+    # Divider + subtitle
+    hline(s, 2.2, 3.38, 5.6, LIGHT, 0.5)
+    txt(s, "INTEROPERABILITY REFERENCE GUIDE", 2.3, 3.52, 5.4, 0.32, size=11, color=LIGHT, align=PP_ALIGN.CENTER)
+    txt(s, "AWS  ×  Microsoft Azure", 1.5, 3.9, 7.0, 0.55, size=22, color=AZ, bold=True, align=PP_ALIGN.CENTER)
+    txt(s, "Cloud-Native E-Commerce Platform  ·  Architecture v2.0", 2.0, 4.48, 6.0, 0.35, size=12, color=LIGHT, align=PP_ALIGN.CENTER)
+    txt(s, "Confidential  ·  Architecture Reference  ·  June 2026", 0.5, 5.2, 9.0, 0.28, size=10, color=rgb(0x50,0x70,0x90), align=PP_ALIGN.CENTER)
+
+
+def s02_executive_summary(prs):
+    s = prs.slides.add_slide(prs.slide_layouts[6])
+    add_rect(s, 0, 0, 10, 5.625, SLATE)
+    add_rect(s, 0, 0, 10, 0.68, NAVY)
+    hdr(s, "Executive Summary — Why Multi-Cloud?", color=WHITE)
+    # Left — problem / solution narrative
+    add_rect(s, 0.35, 0.82, 5.7, 4.55, WHITE, CARD, 0.5)
+    txt(s, "The Challenge", 0.6, 0.9, 5.2, 0.35, size=14, color=DARK_T, bold=True)
+    hline(s, 0.6, 1.3, 5.1, CARD, 0.8)
+    challenges = [
+        ("Vendor Lock-in Risk",   "Single-cloud dependency creates pricing leverage and feature gaps."),
+        ("Regional Coverage",     "No single provider covers every geography at equal latency."),
+        ("Best-of-Breed Services","AWS leads in IoT & serverless; Azure leads in AI & enterprise AD."),
+        ("Compliance & Sovereignty","Data residency laws require workloads in specific jurisdictions."),
+        ("Resilience",            "Multi-cloud active-active eliminates single-provider outages."),
+    ]
+    for i, (title, desc) in enumerate(challenges):
+        y = 1.42 + i * 0.6
+        add_rect(s, 0.5, y, 0.3, 0.3, AWS)
+        txt(s, str(i+1), 0.5, y+0.02, 0.3, 0.26, size=10, color=NAVY, bold=True, align=PP_ALIGN.CENTER)
+        txt(s, title, 0.9, y+0.01, 5.0, 0.23, size=11, color=DARK_T, bold=True)
+        txt(s, desc, 0.9, y+0.25, 4.95, 0.28, size=10, color=MID_T)
+    # Right — KPI cards
+    kpis = [
+        ("2",       "Cloud Providers",   AZ),
+        ("14",      "Managed Services",  AWS),
+        ("99.99%",  "Target Uptime",     GREEN),
+        ("<150ms",  "Global P95 Latency",YELLOW),
+        ("0",       "Static Credentials",RED),
+        ("$0",      "Egress via PL/ER",  PURPLE),
+    ]
+    for i, (val, label, col) in enumerate(kpis):
+        col_n = i % 2; row_n = i // 2
+        x = 6.25 + col_n * 1.88; y = 0.85 + row_n * 1.22
+        add_rect(s, x, y, 1.72, 1.08, WHITE, col, 0.8)
+        txt(s, val,   x, y+0.06, 1.72, 0.58, size=22, color=col, bold=True, align=PP_ALIGN.CENTER)
+        txt(s, label, x, y+0.65, 1.72, 0.35, size=9, color=MID_T, align=PP_ALIGN.CENTER)
+
+
+def s03_architecture_map(prs):
+    s = prs.slides.add_slide(prs.slide_layouts[6])
+    add_rect(s, 0, 0, 10, 5.625, NAVY)
+    hdr(s, "Architecture Overview — Service Distribution Map", color=WHITE)
+    # Three zones
+    zones = [
+        (0.18, 0.75, 1.95, 4.65, rgb(0x10,0x2A,0x10), GREEN,  "EDGE / CLIENTS"),
+        (2.28, 0.75, 3.3,  4.65, rgb(0x24,0x12,0x00), AWS,    "AWS LAYER"),
+        (5.75, 0.75, 3.3,  4.65, rgb(0x00,0x18,0x34), AZ,     "AZURE LAYER"),
+    ]
+    for (x, y, w, h, bg, col, label) in zones:
+        add_rect(s, x, y, w, h, bg, col, 0.8)
+        txt(s, label, x, y+0.04, w, 0.28, size=9, color=col, bold=True, align=PP_ALIGN.CENTER)
+
+    # Edge items
+    edge = [("Web Browser","HTTP/2"),("iOS / Android","REST"),("IoT Devices","MQTT"),("Admin Portal","HTTPS")]
+    for i,(name,proto) in enumerate(edge):
+        ey = 1.15 + i*0.82
+        add_rect(s, 0.3, ey, 1.7, 0.52, NAVY2, GREEN, 0.6)
+        txt(s, name, 0.3, ey+0.04, 1.7, 0.25, size=10, color=GREEN, bold=True, align=PP_ALIGN.CENTER)
+        txt(s, proto, 0.3, ey+0.28, 1.7, 0.2, size=8, color=LIGHT, italic=True, align=PP_ALIGN.CENTER)
+
+    # AWS services
+    aws_svcs = [
+        ("Route 53","DNS & Traffic Mgmt"),("CloudFront","Global CDN"),
+        ("API Gateway","REST / WebSocket"),("Lambda","Serverless Compute"),
+        ("DynamoDB","NoSQL — Sessions"),("Kinesis","Event Streaming"),
+    ]
+    for i,(name,desc) in enumerate(aws_svcs):
+        sy = 1.12 + i*0.57
+        add_rect(s, 2.38, sy, 3.1, 0.42, NAVY2, AWS, 0.5)
+        txt(s, name, 2.44, sy+0.03, 1.25, 0.36, size=10, color=AWS, bold=True)
+        txt(s, desc, 3.72, sy+0.1, 1.65, 0.25, size=8.5, color=LIGHT)
+
+    # Azure services
+    az_svcs = [
+        ("Azure AD B2C","Identity & Auth"),("App Service","Web Hosting"),
+        ("Azure SQL","Relational Data"),("Cognitive Svcs","AI / ML APIs"),
+        ("Service Bus","Msg Broker"),("Monitor","Observability"),
+    ]
+    for i,(name,desc) in enumerate(az_svcs):
+        sy = 1.12 + i*0.57
+        add_rect(s, 5.85, sy, 3.1, 0.42, NAVY2, AZ, 0.5)
+        txt(s, name, 5.91, sy+0.03, 1.35, 0.36, size=10, color=AZ, bold=True)
+        txt(s, desc, 7.29, sy+0.1, 1.55, 0.25, size=8.5, color=LIGHT)
+
+    # Arrows edge→aws
+    for i in range(4):
+        arrow(s, 2.14, 1.42 + i*0.82, 2.38, 1.33 + i*0.57, LIGHT, 0.8)
+    # Central bridge arrow
+    add_rect(s, 5.55, 2.62, 0.22, 0.28, AZ)
+    arrow(s, 5.54, 2.76, 5.82, 2.76, AZ, 1.5)
+    txt(s, "VPN/PrivateLink", 5.28, 2.42, 1.3, 0.2, size=7, color=AZ, italic=True)
+
+    # Legend
+    for col, lbl, lx in [(AWS,"AWS",0.2),(AZ,"Azure",1.35),(GREEN,"Edge",2.5)]:
+        add_rect(s, lx, 5.32, 0.55, 0.18, col)
+        txt(s, lbl, lx+0.62, 5.31, 1.0, 0.2, size=9, color=LIGHT)
+
+
+def s04_aws_deep(prs):
+    s = prs.slides.add_slide(prs.slide_layouts[6])
+    add_rect(s, 0, 0, 10, 5.625, SLATE)
+    add_rect(s, 0, 0, 10, 0.68, rgb(0x1A,0x0C,0x00))
+    hdr(s, "AWS Layer — Ingestion, Compute & Storage Services", color=AWS)
+    cards = [
+        ("Amazon Route 53","Traffic Management",[
+            "Latency-based routing to nearest AWS region",
+            "Health-check failover → Azure Front Door",
+            "Private hosted zone for inter-service DNS",
+            "Weighted routing for blue/green deployments",
+        ], AWS),
+        ("Amazon CloudFront","Global CDN",[
+            "290+ PoPs — static assets served at edge",
+            "Lambda@Edge for A/B testing and auth tokens",
+            "Origin shield reduces Azure origin load 40%",
+            "Signed URLs for private product media files",
+        ], YELLOW),
+        ("AWS API Gateway","REST & WebSocket",[
+            "Unified entry point for all microservices",
+            "JWT authorizer integrated with Azure AD B2C",
+            "Throttling: 10K req/s burst, 5K req/s steady",
+            "WebSocket API for real-time order tracking",
+        ], GREEN),
+        ("AWS Lambda","Serverless Compute",[
+            "Order processing, payment webhooks, email triggers",
+            "VPC-attached for DynamoDB + Kinesis access",
+            "Cold-start p99 < 800ms (Provisioned Concurrency)",
+            "Cross-cloud: calls Azure Cognitive Services REST",
+        ], AWS),
+        ("Amazon DynamoDB","NoSQL Data Store",[
+            "Session state + shopping cart — single-digit ms",
+            "Global Tables replicate to eu-west-1 + ap-south-1",
+            "DynamoDB Streams → Kinesis → Azure Service Bus",
+            "TTL auto-expires guest sessions after 24 hours",
+        ], YELLOW),
+        ("Amazon Kinesis","Event Streaming",[
+            "Order events streamed at 50K events/second",
+            "Azure Stream Analytics reads Kinesis via KCL",
+            "7-day retention — ML retraining replay buffer",
+            "Enhanced fan-out: Lambda + Azure both consume",
+        ], GREEN),
+    ]
+    positions = [(0.28,0.82),(3.52,0.82),(6.76,0.82),(0.28,3.08),(3.52,3.08),(6.76,3.08)]
+    for (x,y),(svc,sub,pts,col) in zip(positions,cards):
+        add_rect(s, x, y, 3.02, 2.17, WHITE, col, 0.65)
+        add_rect(s, x, y, 3.02, 0.4, rgb(0x1A,0x0C,0x00))
+        txt(s, svc, x+0.1, y+0.04, 2.82, 0.22, size=11, color=col, bold=True)
+        txt(s, sub, x+0.1, y+0.23, 2.82, 0.18, size=8.5, color=LIGHT)
+        for i,pt in enumerate(pts):
+            txt(s, f"• {pt}", x+0.1, y+0.5+i*0.37, 2.82, 0.35, size=9, color=DARK_T)
+
+
+def s05_azure_deep(prs):
+    s = prs.slides.add_slide(prs.slide_layouts[6])
+    add_rect(s, 0, 0, 10, 5.625, SLATE)
+    add_rect(s, 0, 0, 10, 0.68, rgb(0x00,0x12,0x28))
+    hdr(s, "Azure Layer — Identity, AI & Relational Services", color=AZ)
+    cards = [
+        ("Azure AD B2C","Identity & Auth",[
+            "Social + enterprise SSO — Google, Microsoft, SAML",
+            "JWT tokens consumed by AWS API Gateway authorizer",
+            "Custom policies: MFA, risk-based step-up auth",
+            "50M MAU capacity — scales to global traffic",
+        ], AZ),
+        ("Azure App Service","Web Hosting",[
+            "Next.js storefront deployed across 3 Azure regions",
+            "Deployment slots: staging → production swap",
+            "Auto-scale: 2→50 instances on traffic spikes",
+            "Integrated with Azure Front Door for global HA",
+        ], PURPLE),
+        ("Azure SQL Database","Relational Data",[
+            "Product catalog, orders, inventory — ACID compliant",
+            "Business Critical tier: 4 replicas, 5-second RPO",
+            "AWS Lambda reads via private endpoint + TLS",
+            "Geo-replication to West Europe + Southeast Asia",
+        ], AZ),
+        ("Azure Cognitive Services","AI & ML",[
+            "Product recommendation: Personalizer (RL model)",
+            "Fraud detection: Anomaly Detector on order stream",
+            "Image search: Computer Vision tags product images",
+            "Called directly by AWS Lambda via REST + API key",
+        ], PURPLE),
+        ("Azure Service Bus","Message Broker",[
+            "Receives order events forwarded from AWS Kinesis",
+            "Topics: order-created, payment-confirmed, shipped",
+            "Dead-letter queue for unprocessable messages",
+            "Sessions guarantee FIFO per-customer ordering",
+        ], AZ),
+        ("Azure Monitor","Observability",[
+            "Unified log workspace: App Insights + AWS CW Logs",
+            "Cross-cloud dashboards via Grafana data source",
+            "Alert rules: latency, error rate, queue depth",
+            "Azure Sentinel SIEM for cross-cloud threat intel",
+        ], GREEN),
+    ]
+    positions = [(0.28,0.82),(3.52,0.82),(6.76,0.82),(0.28,3.08),(3.52,3.08),(6.76,3.08)]
+    for (x,y),(svc,sub,pts,col) in zip(positions,cards):
+        add_rect(s, x, y, 3.02, 2.17, WHITE, col, 0.65)
+        add_rect(s, x, y, 3.02, 0.4, rgb(0x00,0x12,0x28))
+        txt(s, svc, x+0.1, y+0.04, 2.82, 0.22, size=11, color=col, bold=True)
+        txt(s, sub, x+0.1, y+0.23, 2.82, 0.18, size=8.5, color=LIGHT)
+        for i,pt in enumerate(pts):
+            txt(s, f"• {pt}", x+0.1, y+0.5+i*0.37, 2.82, 0.35, size=9, color=DARK_T)
+
+
+def s06_data_flow(prs):
+    s = prs.slides.add_slide(prs.slide_layouts[6])
+    add_rect(s, 0, 0, 10, 5.625, NAVY)
+    hdr(s, "End-to-End Data Flow — Customer Order Journey")
+    # 7 steps
+    steps = [
+        ("1","Customer\nBrowses",      GREEN, 0.12),
+        ("2","Azure AD\nAuth Token",   AZ,    1.48),
+        ("3","CloudFront\n+ API GW",   AWS,   2.84),
+        ("4","Lambda\nOrder Proc.",    AWS,   4.2),
+        ("5","Azure SQL\nPersist",     AZ,    5.56),
+        ("6","Kinesis →\nService Bus", YELLOW,6.92),
+        ("7","AI Score\n+ Notify",     PURPLE,8.28),
+    ]
+    for idx,(num,label,col,x) in enumerate(steps):
+        if idx < len(steps)-1:
+            ax = x + 1.1
+            arrow(s, ax, 2.25, ax+0.26, 2.25, LIGHT, 1.0)
+            txt(s, "▶", ax+0.08, 2.14, 0.22, 0.22, size=10, color=LIGHT, bold=True)
+        cx = x+0.06
+        add_rect(s, cx+0.25, 1.28, 0.52, 0.52, col)
+        txt(s, num, cx+0.25, 1.28, 0.52, 0.52, size=15, color=NAVY, bold=True, align=PP_ALIGN.CENTER)
+        add_rect(s, cx, 1.85, 1.04, 0.72, NAVY2, col, 0.7)
+        txt(s, label, cx, 1.87, 1.04, 0.68, size=9, color=col, bold=True, align=PP_ALIGN.CENTER)
+
+    # Zone labels row
+    zones = [(0.0,1.38,GREEN,"EDGE"),
+             (1.36,2.76,AZ,"AZURE IDENTITY"),
+             (4.12,2.76,AWS,"AWS COMPUTE & STREAM"),
+             (6.84,3.14,PURPLE,"AI + NOTIFY")]
+    for (x,w,col,label) in zones:
+        add_rect(s, x, 2.72, w, 0.28, rgb(0x05,0x12,0x22))
+        txt(s, label, x, 2.72, w, 0.28, size=8, color=col, bold=True, align=PP_ALIGN.CENTER)
+
+    # Detail descriptions
+    details = [
+        "Browser / App\nloads storefront",
+        "B2C issues JWT\nOIDC token",
+        "CF CDN cache\nAPI GW validates JWT",
+        "Lambda writes\nDynamoDB session",
+        "Azure SQL order\nrecord created",
+        "DynamoDB Stream\n→ Kinesis → Svc Bus",
+        "Personalizer score\n+ SNS email sent",
+    ]
+    for i,(detail,(_,_,_,x)) in enumerate(zip(details,steps)):
+        txt(s, detail, x+0.06, 2.22, 1.04, 0.72, size=8, color=LIGHT, align=PP_ALIGN.CENTER)
+
+    # Latency timeline bar
+    add_rect(s, 0.5, 4.22, 9.0, 0.28, NAVY2)
+    segments = [(0.08,GREEN),(0.22,AZ),(0.55,AWS),(0.72,AWS),(0.83,AZ),(0.93,YELLOW),(1.0,PURPLE)]
+    for pct,col in segments:
+        add_rect(s, 0.5, 4.22, 9.0*pct, 0.28, col)
+    txt(s, "LATENCY →", 0.5, 4.22, 1.3, 0.28, size=8, color=NAVY, bold=True)
+    txt(s, "Total customer-perceived latency  <  145 ms  (global p95)",
+        0.5, 4.56, 9.0, 0.32, size=12, color=WHITE, bold=True, align=PP_ALIGN.CENTER)
+    # Phase labels
+    for ms, label, lx in [("8ms","Edge CDN",0.5),("28ms","Auth",1.6),("68ms","AWS Proc.",2.9),("110ms","Azure SQL",5.0),("145ms","Full",7.5)]:
+        txt(s, ms, lx, 4.9, 0.9, 0.22, size=9, color=LIGHT)
+
+
+def s07_interop(prs):
+    s = prs.slides.add_slide(prs.slide_layouts[6])
+    add_rect(s, 0, 0, 10, 5.625, SLATE)
+    add_rect(s, 0, 0, 10, 0.68, NAVY)
+    hdr(s, "Interoperability — How AWS & Azure Communicate")
+    # Left: mechanisms
+    add_rect(s, 0.3, 0.82, 5.75, 4.55, WHITE, CARD, 0.5)
+    txt(s, "Bridge Mechanisms (5 patterns)", 0.55, 0.9, 5.25, 0.35, size=13, color=DARK_T, bold=True)
+    mechs = [
+        (AZ,  AWS, "Azure AD B2C → AWS API Gateway",
+         "AWS API Gateway uses a Lambda authorizer that validates Azure AD B2C JWTs via the OIDC "
+         "discovery endpoint. No credential sharing — pure token verification."),
+        (AWS, AZ,  "Kinesis → Azure Service Bus",
+         "An AWS Lambda function triggered by Kinesis records publishes messages to Azure Service Bus "
+         "via REST. Auth uses an Azure SAS token stored in AWS Secrets Manager."),
+        (AWS, AZ,  "Lambda → Cognitive Services",
+         "AWS Lambda calls Azure Cognitive Services REST APIs (Personalizer, Anomaly Detector) "
+         "directly over HTTPS. API keys are stored in AWS Secrets Manager with auto-rotation."),
+        (AZ,  AWS, "Azure Data Factory → DynamoDB",
+         "Azure Data Factory uses the DynamoDB ODBC connector for nightly ETL of session analytics "
+         "into Azure Synapse. Cross-cloud IAM role assumed via STS federation."),
+        (AWS, AZ,  "VPN / ExpressRoute + PrivateLink",
+         "Site-to-Site VPN (BGP) between AWS VPC and Azure VNet for control-plane traffic. "
+         "Azure Private Link exposes SQL Database to AWS Lambda without public internet traversal."),
+    ]
+    for i,(c1,c2,name,desc) in enumerate(mechs):
+        y = 1.38 + i*0.7
+        add_rect(s, 0.45, y+0.02, 0.32, 0.32, c1)
+        txt(s, "→", 0.82, y+0.02, 0.22, 0.32, size=12, color=DARK_T, bold=True, align=PP_ALIGN.CENTER)
+        add_rect(s, 1.06, y+0.02, 0.32, 0.32, c2)
+        txt(s, name, 1.5, y+0.03, 4.4, 0.23, size=11, color=DARK_T, bold=True)
+        txt(s, desc, 1.5, y+0.26, 4.38, 0.4, size=9, color=MID_T)
+    # Right: protocol table
+    add_rect(s, 6.28, 0.82, 3.42, 4.55, WHITE, CARD, 0.5)
+    txt(s, "Protocols & Standards", 6.5, 0.9, 3.1, 0.35, size=13, color=DARK_T, bold=True)
+    rows = [
+        ("Protocol",      "Used for",              True),
+        ("OIDC / JWT",    "Cross-cloud auth",       False),
+        ("HTTPS / TLS 1.3","All API traffic",       False),
+        ("AMQP 1.0",      "Service Bus messages",   False),
+        ("MQTT 3.1.1",    "IoT → AWS IoT Core",     False),
+        ("Apache Arrow",  "Synapse ↔ S3 queries",   False),
+        ("BGP / IPSec",   "VPN tunnel",             False),
+        ("gRPC",          "Internal microsvcs",     False),
+        ("OpenTelemetry", "Distributed tracing",    False),
+        ("REST / JSON",   "Cognitive Svcs calls",   False),
+    ]
+    for i,(c1,c2,hd) in enumerate(rows):
+        ry = 1.32 + i*0.38
+        bg = CARD if hd else WHITE
+        add_rect(s, 6.33, ry, 1.55, 0.35, bg)
+        add_rect(s, 7.88, ry, 1.7,  0.35, bg)
+        txt(s, c1, 6.43, ry+0.06, 1.45, 0.25, size=9.5, color=DARK_T if hd else MID_T, bold=hd)
+        txt(s, c2, 7.95, ry+0.06, 1.6,  0.25, size=9.5, color=DARK_T if hd else MID_T, bold=hd)
+
+
+def s08_security(prs):
+    s = prs.slides.add_slide(prs.slide_layouts[6])
+    add_rect(s, 0, 0, 10, 5.625, NAVY)
+    hdr(s, "Security & Identity — Zero-Trust Multi-Cloud")
+    items = [
+        (RED,    "Zero-Trust Network",    "All traffic TLS 1.3. No flat inter-cloud network. Every service must present a valid identity on every request. AWS SGs and Azure NSGs enforce least-privilege allow-lists."),
+        (AZ,     "Azure AD B2C → AWS",    "AWS API Gateway Lambda authorizer verifies Azure AD B2C JWTs via JWKS endpoint. Token claims map to IAM permissions. No service account credentials cross cloud boundaries."),
+        (AWS,    "AWS IAM Roles & STS",   "Azure workloads assume AWS IAM roles via OIDC federation. STS tokens expire in 1 hour. AWS Lambda execution roles follow least-privilege — each function has exactly one role."),
+        (GREEN,  "Secrets Management",    "AWS Secrets Manager holds Azure SAS tokens and Cognitive Services keys. Auto-rotation every 90 days. Azure Key Vault holds AWS access tokens. Cross-sync via EventBridge → Function."),
+        (YELLOW, "Audit & Compliance",    "AWS CloudTrail + Azure Activity Log both stream to a central Azure Log Analytics workspace. Cross-cloud SIEM via Microsoft Sentinel. SOC 2 Type II evidence collected automatically."),
+        (PURPLE, "Data Encryption",       "DynamoDB: AES-256 at rest, AWS KMS CMK. Azure SQL: TDE with customer-managed key in Key Vault. Cross-cloud transit: TLS 1.3 + envelope encryption with per-session DEKs."),
+    ]
+    for i,(col,title,body) in enumerate(items):
+        cn = i%3; rn = i//3
+        x = 0.28 + cn*3.25; y = 0.85 + rn*2.25
+        add_rect(s, x, y, 3.08, 2.1, rgb(0x10,0x20,0x32), col, 0.65)
+        add_rect(s, x, y, 0.2, 2.1, col)
+        txt(s, title, x+0.3, y+0.1, 2.65, 0.3, size=12, color=col, bold=True)
+        txt(s, body,  x+0.3, y+0.46, 2.65, 1.55, size=9.5, color=LIGHT)
+
+
+def s09_networking(prs):
+    s = prs.slides.add_slide(prs.slide_layouts[6])
+    add_rect(s, 0, 0, 10, 5.625, SLATE)
+    add_rect(s, 0, 0, 10, 0.68, NAVY)
+    hdr(s, "Networking — Private Connectivity & Traffic Management")
+    # Left panel
+    add_rect(s, 0.3, 0.82, 5.6, 4.55, WHITE, CARD, 0.5)
+    txt(s, "Connectivity Architecture", 0.55, 0.9, 5.1, 0.35, size=13, color=DARK_T, bold=True)
+    net_items = [
+        (AWS,  "AWS VPC (10.0.0.0/16)",
+               "3-AZ VPC — public subnet (ALB), private subnet (Lambda+RDS), "
+               "isolated subnet (DynamoDB VPC endpoint). VPC Flow Logs → S3."),
+        (AZ,   "Azure VNet (172.16.0.0/16)",
+               "Hub-spoke topology. Hub: VPN GW + Firewall. Spokes: App Service, "
+               "SQL MI, Service Bus. All peered. NSG deny-all default."),
+        (GREEN,"Site-to-Site VPN",
+               "BGP over IPSec IKEv2. AWS VGW ↔ Azure VPN GW. "
+               "Redundant tunnels: 1.25 Gbps each. Failover < 30s via BFD."),
+        (YELLOW,"Azure Private Link",
+               "Azure SQL Database exposed to AWS Lambda via Private Endpoint. "
+               "DNS override: privatelink.database.windows.net → 172.16.x.x. "
+               "Traffic never touches public internet."),
+        (PURPLE,"AWS PrivateLink",
+               "AWS API Gateway exposed via VPC Endpoint (Interface type). "
+               "Azure App Service connects via private IP. SG restricts "
+               "to Azure VNET IP range only."),
+    ]
+    for i,(col,title,desc) in enumerate(net_items):
+        y = 1.35 + i*0.7
+        add_rect(s, 0.45, y, 0.3, 0.3, col)
+        txt(s, title, 0.85, y+0.01, 4.85, 0.24, size=11, color=DARK_T, bold=True)
+        txt(s, desc,  0.85, y+0.26, 4.82, 0.4, size=9, color=MID_T)
+    # Right: latency + bandwidth table
+    add_rect(s, 6.15, 0.82, 3.55, 4.55, WHITE, CARD, 0.5)
+    txt(s, "Network SLAs", 6.38, 0.9, 3.1, 0.35, size=13, color=DARK_T, bold=True)
+    net_rows = [
+        ("Path",           "Latency",  "BW",    True),
+        ("VPN tunnel",     "~18ms",    "2.5Gbps",False),
+        ("AWS→AZ Priv.",   "~22ms",    "10Gbps", False),
+        ("AZ→AWS Priv.",   "~22ms",    "10Gbps", False),
+        ("CloudFront PoP", "~4ms",     "Tbps",   False),
+        ("Azure FD edge",  "~5ms",     "Tbps",   False),
+        ("DynamoDB local", "<1ms",     "N/A",    False),
+        ("Azure SQL HA",   "<5ms",     "N/A",    False),
+    ]
+    for i,(c1,c2,c3,hd) in enumerate(net_rows):
+        ry = 1.35 + i*0.42
+        bg = CARD if hd else WHITE
+        for bx,bw,btext in [(6.2,1.55,c1),(7.75,0.95,c2),(8.7,0.9,c3)]:
+            add_rect(s, bx, ry, bw, 0.38, bg)
+            txt(s, btext, bx+0.06, ry+0.08, bw-0.08, 0.24,
+                size=9.5, color=DARK_T if hd else MID_T, bold=hd)
+
+
+def s10_cicd(prs):
+    s = prs.slides.add_slide(prs.slide_layouts[6])
+    add_rect(s, 0, 0, 10, 5.625, NAVY)
+    hdr(s, "Deployment — IaC & Multi-Cloud CI/CD Pipeline")
+    # Pipeline steps
+    pipeline = [
+        (GREEN,  "1. Code Push",       "Git push to main → GitHub Actions workflow triggered"),
+        (AWS,    "2. Lint & Test",      "ESLint + Jest unit tests + Terraform fmt/validate"),
+        (AZ,     "3. TF Plan",          "terraform plan — AWS provider + AzureRM provider diff"),
+        (YELLOW, "4. Staging Deploy",   "terraform apply → us-east-1 (AWS) + eastus (Azure)"),
+        (PURPLE, "5. Integration",      "Cross-cloud smoke tests: JWT auth + order API + SQL round-trip"),
+        (RED,    "6. Prod Deploy",      "Blue/green: Route 53 weight shift + Azure Traffic Manager"),
+    ]
+    add_rect(s, 0.3, 0.82, 5.6, 4.55, NAVY2, AZ, 0.5)
+    txt(s, "CI/CD Pipeline", 0.55, 0.9, 5.1, 0.35, size=13, color=WHITE, bold=True)
+    for i,(col,step,desc) in enumerate(pipeline):
+        y = 1.38 + i*0.57
+        add_rect(s, 0.5, y, 0.3, 0.3, col)
+        txt(s, str(i+1), 0.5, y, 0.3, 0.3, size=11, color=NAVY, bold=True, align=PP_ALIGN.CENTER)
+        txt(s, step, 0.9, y+0.01, 2.05, 0.23, size=11, color=WHITE, bold=True)
+        txt(s, desc, 0.9, y+0.25, 4.82, 0.28, size=9.5, color=LIGHT)
+    # IaC stack
+    add_rect(s, 6.1, 0.82, 3.6, 4.55, NAVY2, AWS, 0.5)
+    txt(s, "IaC Stack", 6.35, 0.9, 3.1, 0.35, size=13, color=WHITE, bold=True)
+    iac = [
+        (AWS,    "Terraform AWS",   "aws/",     "Route53, CloudFront, API GW, Lambda, DynamoDB, Kinesis"),
+        (AZ,     "Terraform Azure", "azure/",   "AD B2C, App Service, SQL DB, Cognitive Svcs, Service Bus"),
+        (YELLOW, "Helm Charts",     "k8s/",     "Shared EKS + AKS workloads (internal microservices)"),
+        (GREEN,  "GitHub Actions",  ".github/", "Multi-cloud workflow: AWS + Azure credentials via OIDC"),
+        (PURPLE, "Ansible",         "ops/",     "VPN tunnel bootstrap, OS hardening, cert rotation"),
+        (LIGHT,  "Docker Buildx",   "docker/",  "Multi-arch images: linux/amd64 + linux/arm64"),
+    ]
+    for i,(col,tool,path,desc) in enumerate(iac):
+        y = 1.35 + i*0.62
+        add_rect(s, 6.28, y, 0.28, 0.28, col)
+        txt(s, tool, 6.66, y+0.01, 2.9, 0.22, size=11, color=WHITE, bold=True)
+        txt(s, path, 6.66, y+0.22, 2.9, 0.18, size=9, color=col, italic=True)
+        txt(s, desc, 6.28, y+0.4, 3.32, 0.2, size=8.5, color=LIGHT)
+
+
+def s11_observability(prs):
+    s = prs.slides.add_slide(prs.slide_layouts[6])
+    add_rect(s, 0, 0, 10, 5.625, SLATE)
+    add_rect(s, 0, 0, 10, 0.68, NAVY)
+    hdr(s, "Observability — Unified Cross-Cloud Monitoring")
+    # KPI row
+    kpis = [("99.99%","Target Uptime",GREEN),("<145ms","Global P95",AZ),
+            ("12","Alert Policies",AWS),("3","Regions × 2 Clouds",YELLOW)]
+    for i,(val,lbl,col) in enumerate(kpis):
+        x = 0.35 + i*2.4
+        add_rect(s, x, 0.82, 2.15, 0.9, WHITE, col, 0.65)
+        txt(s, val, x, 0.85, 2.15, 0.52, size=22, color=col, bold=True, align=PP_ALIGN.CENTER)
+        txt(s, lbl, x, 1.34, 2.15, 0.32, size=9.5, color=MID_T, align=PP_ALIGN.CENTER)
+    # Alert table
+    add_rect(s, 0.3, 1.88, 9.4, 0.34, NAVY)
+    for lx,lw,lbl in [(0.4,2.6,"Alert Policy"),(3.0,1.4,"Threshold"),(4.4,1.3,"Severity"),(5.7,1.5,"Platform"),(7.2,1.5,"Channel")]:
+        txt(s, lbl, lx, 1.92, lw, 0.26, size=10, color=LIGHT, bold=True)
+    alerts = [
+        ("API Gateway 5xx Rate",    ">0.5%/5min",  "ERROR",    "AWS",   RED,    "PagerDuty"),
+        ("Azure SQL DTU > 80%",     ">80% 10min",  "WARNING",  "Azure", YELLOW, "Slack"),
+        ("Lambda Duration p99",     ">3s",         "WARNING",  "AWS",   YELLOW, "Email"),
+        ("Azure AD B2C Auth Fail",  ">50/min",     "CRITICAL", "Azure", RED,    "PagerDuty"),
+        ("Kinesis Iterator Age",    ">60s",         "WARNING",  "AWS",   YELLOW, "Slack"),
+        ("Service Bus DLQ Depth",   ">100 msgs",   "WARNING",  "Azure", YELLOW, "Email"),
+        ("VPN Tunnel Down",         "any failure", "CRITICAL", "Both",  RED,    "PagerDuty"),
+        ("Cross-Cloud Auth Fail",   ">5/min",      "CRITICAL", "Both",  RED,    "PagerDuty"),
+        ("CloudFront Error Rate",   ">2%",         "ERROR",    "AWS",   RED,    "Slack"),
+        ("Azure Monitor Heartbeat", "missing 2m",  "CRITICAL", "Azure", RED,    "PagerDuty"),
+    ]
+    for i,(policy,thresh,sev,platform,col,channel) in enumerate(alerts):
+        y = 2.26 + i*0.33
+        bg = WHITE if i%2==0 else rgb(0xF8,0xFA,0xFC)
+        add_rect(s, 0.3, y, 9.4, 0.33, bg)
+        txt(s, policy,   0.4,  y+0.06, 2.6, 0.24, size=9, color=DARK_T)
+        txt(s, thresh,   3.0,  y+0.06, 1.4, 0.24, size=9, color=MID_T)
+        add_rect(s, 4.4, y+0.04, 1.15, 0.25, col)
+        txt(s, sev, 4.4, y+0.04, 1.15, 0.25, size=8, color=WHITE, bold=True, align=PP_ALIGN.CENTER)
+        pl_col = AWS if platform=="AWS" else (AZ if platform=="Azure" else YELLOW)
+        txt(s, platform, 5.7, y+0.06, 1.5, 0.24, size=9, color=pl_col, bold=True)
+        txt(s, channel,  7.2, y+0.06, 1.5, 0.24, size=9, color=MID_T)
+
+
+def s12_cost(prs):
+    s = prs.slides.add_slide(prs.slide_layouts[6])
+    add_rect(s, 0, 0, 10, 5.625, SLATE)
+    add_rect(s, 0, 0, 10, 0.68, NAVY)
+    hdr(s, "Cost Model — Monthly Spend Estimate (Production)")
+    # AWS column
+    add_rect(s, 0.28, 0.82, 4.32, 4.55, WHITE, AWS, 0.65)
+    add_rect(s, 0.28, 0.82, 4.32, 0.4, rgb(0x1A,0x0C,0x00))
+    txt(s, "AWS Services", 0.5, 0.85, 2.5, 0.35, size=13, color=AWS, bold=True)
+    aws_costs = [
+        ("Route 53",        "3 hosted zones + 1M queries",  "$5"),
+        ("CloudFront",      "10TB data transfer + 1B req",  "$102"),
+        ("API Gateway",     "100M REST calls",              "$35"),
+        ("Lambda",          "50M invocations + compute",    "$28"),
+        ("DynamoDB",        "Global Tables, 25GB",          "$45"),
+        ("Kinesis",         "4 shards × 730h",              "$50"),
+        ("Secrets Manager", "20 secrets + 500K API calls",  "$8"),
+        ("Data Transfer",   "100GB egress to Azure",        "$9"),
+    ]
+    y = 1.3
+    for svc,desc,cost in aws_costs:
+        txt(s, svc,  0.5,  y,    2.0, 0.28, size=10, color=DARK_T, bold=True)
+        txt(s, desc, 0.5,  y+0.22, 2.4, 0.22, size=8.5, color=MID_T)
+        txt(s, cost, 3.9,  y+0.05, 0.55, 0.26, size=11, color=AWS, bold=True, align=PP_ALIGN.RIGHT)
+        hline(s, 0.45, y+0.48, 3.9, CARD, 0.5)
+        y += 0.49
+    add_rect(s, 0.28, 4.78, 4.32, 0.38, rgb(0x1A,0x0C,0x00))
+    txt(s, "AWS Total: $282 / month", 0.5, 4.81, 3.9, 0.32, size=12, color=AWS, bold=True)
+    # Azure column
+    add_rect(s, 5.4, 0.82, 4.32, 4.55, WHITE, AZ, 0.65)
+    add_rect(s, 5.4, 0.82, 4.32, 0.4, rgb(0x00,0x12,0x28))
+    txt(s, "Azure Services", 5.62, 0.85, 2.5, 0.35, size=13, color=AZ, bold=True)
+    az_costs = [
+        ("AD B2C",          "50K MAU",                      "$46"),
+        ("App Service",     "P2v3 × 3 regions",             "$438"),
+        ("Azure SQL",       "Business Critical, 8 vCores",  "$1,842"),
+        ("Cognitive Svcs",  "1M Personalizer + CV calls",   "$30"),
+        ("Service Bus",     "Premium, 10M ops",             "$677"),
+        ("Azure Monitor",   "5GB logs + 20 alert rules",    "$35"),
+        ("Front Door",      "5TB + 500M routing rules",     "$42"),
+        ("VPN Gateway",     "VpnGw1 × 2 tunnels",          "$140"),
+    ]
+    y = 1.3
+    for svc,desc,cost in az_costs:
+        txt(s, svc,  5.62, y,    2.0, 0.28, size=10, color=DARK_T, bold=True)
+        txt(s, desc, 5.62, y+0.22, 2.4, 0.22, size=8.5, color=MID_T)
+        txt(s, cost, 9.0,  y+0.05, 0.58, 0.26, size=11, color=AZ, bold=True, align=PP_ALIGN.RIGHT)
+        hline(s, 5.55, y+0.48, 3.9, CARD, 0.5)
+        y += 0.49
+    add_rect(s, 5.4, 4.78, 4.32, 0.38, rgb(0x00,0x12,0x28))
+    txt(s, "Azure Total: $3,250 / month", 5.62, 4.81, 3.9, 0.32, size=12, color=AZ, bold=True)
+    txt(s, "Combined: ~$3,532 / month  ·  ~$42,384 / year  ·  enterprise production workload",
+        0.28, 5.28, 9.44, 0.28, size=10.5, color=MID_T, align=PP_ALIGN.CENTER, italic=True)
+
+
+def s13_conclusion(prs):
+    s = prs.slides.add_slide(prs.slide_layouts[6])
+    add_rect(s, 0, 0, 10, 5.625, NAVY)
+    add_rect(s, 0, 0, 10, 0.62, rgb(0x07,0x12,0x22))
+    txt(s, "Architecture Summary & Outcomes", 0.5, 0.1, 9.0, 0.5,
+        size=24, color=WHITE, bold=True, align=PP_ALIGN.CENTER)
+    # Top KPI row
+    kpis = [
+        ("2",       "Cloud Providers",    AZ),
+        ("14",      "Managed Services",   AWS),
+        ("< 145ms", "Global P95 Latency", GREEN),
+        ("99.99%",  "Target Uptime SLA",  YELLOW),
+        ("Zero",    "Static Credentials", RED),
+    ]
+    for i,(val,lbl,col) in enumerate(kpis):
+        x = 0.28 + i*1.9
+        add_rect(s, x, 0.72, 1.75, 0.92, NAVY2, col, 0.65)
+        txt(s, val,  x, 0.75, 1.75, 0.52, size=20, color=col, bold=True, align=PP_ALIGN.CENTER)
+        txt(s, lbl,  x, 1.24, 1.75, 0.35, size=8.5, color=LIGHT, align=PP_ALIGN.CENTER)
+    hline(s, 0.5, 1.8, 9.0, LIGHT, 0.5)
+    txt(s, "Key architecture outcomes", 0.5, 1.86, 9.0, 0.3, size=12, color=LIGHT, bold=True)
+    outcomes = [
+        (AWS,    "Best-of-breed services",  "AWS CloudFront + Lambda handle 10B+ requests/month at sub-150ms globally. Azure AD B2C handles identity at 50M MAU scale without AWS needing to build auth infrastructure."),
+        (AZ,     "Enterprise AI out-of-box","Azure Cognitive Services (Personalizer + Anomaly Detector) plug into the AWS Lambda pipeline via REST — zero ML infrastructure to maintain on either cloud."),
+        (GREEN,  "No vendor lock-in",       "Terraform spans both clouds. Workloads can migrate between providers in a single pipeline run. No proprietary data formats — all data in Parquet + JSON."),
+        (YELLOW, "Zero-trust security",     "OIDC federation eliminates static credentials. Azure AD B2C JWTs validated natively by AWS API Gateway. No shared secrets cross cloud boundaries."),
+    ]
+    for i,(col,title,body) in enumerate(outcomes):
+        cn = i%2; rn = i//2
+        x = 0.3 + cn*5.0; y = 2.32 + rn*1.42
+        add_rect(s, x, y, 0.3, 0.3, col)
+        txt(s, title, x+0.4, y+0.01, 2.55, 0.25, size=11, color=WHITE, bold=True)
+        max_w = min(4.2, 9.5 - x - 0.4)
+        txt(s, body,  x+0.4, y+0.3, max_w, 0.78, size=9, color=LIGHT)
+    hline(s, 0.5, 5.14, 9.0, LIGHT, 0.4)
+    txt(s, "Multi-Cloud Architecture Documentation  ·  AWS × Microsoft Azure  ·  E-Commerce Reference Platform  ·  June 2026",
+        0.5, 5.22, 9.0, 0.28, size=9, color=rgb(0x50,0x70,0x90), align=PP_ALIGN.CENTER)
+
+
+def build():
+    prs = Presentation()
+    prs.slide_width  = Inches(10)
+    prs.slide_height = Inches(5.625)
+
+    builders = [
+        (s01_cover,          "1/13 Cover"),
+        (s02_executive_summary,"2/13 Executive Summary"),
+        (s03_architecture_map, "3/13 Architecture Map"),
+        (s04_aws_deep,         "4/13 AWS Deep-Dive"),
+        (s05_azure_deep,       "5/13 Azure Deep-Dive"),
+        (s06_data_flow,        "6/13 Data Flow"),
+        (s07_interop,          "7/13 Interoperability"),
+        (s08_security,         "8/13 Security"),
+        (s09_networking,       "9/13 Networking"),
+        (s10_cicd,            "10/13 CI/CD"),
+        (s11_observability,   "11/13 Observability"),
+        (s12_cost,            "12/13 Cost"),
+        (s13_conclusion,      "13/13 Conclusion"),
+    ]
+    for fn, label in builders:
+        fn(prs); print(f"  {label}")
+
+    out = "/home/claude/multicloud-generic/Multi_Cloud_Architecture_AWS_Azure.pptx"
+    prs.save(out)
+    print(f"\nSaved → {out}")
+
+if __name__ == "__main__":
+    build()
